@@ -138,7 +138,7 @@ public static class CfruSaveReader
         }
 
         // Blank SAV9SV has State.Exportable = false by default, so PKVault never writes back to the ROM hack .sav
-        sav.Metadata.SetExtraInfo(path);
+        PueSaveReader.SetReadOnlyMetadata(sav, path);
         return sav;
     }
 

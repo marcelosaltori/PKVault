@@ -247,14 +247,19 @@ public class SavesLoadersService(
                     return null;
                 Log.Information($"Loaded read-only CFRU ROM hack save ({cfruKind}): {path}");
             }
-            else if (!SaveUtil.TryGetSaveFile((byte[])data.Clone(), out saveRaw))
+            else if (PueSaveReader.LooksLikeJson(data) && (saveRaw = PueSaveReader.TryCreateReadOnlySaveFile(data, path)) != null)
             {
-                return null;
+                Log.Information($"Loaded read-only Project Ultimate Evolved save: {path}");
             }
+            else
+            {
+                if (!SaveUtil.TryGetSaveFile((byte[])data.Clone(), out saveRaw))
+                    return null;
 
-            saveRaw.Metadata.SetExtraInfo(path);
-            if (saveRaw.Generation <= 3)
-                SaveLanguage.TryRevise(saveRaw);
+                saveRaw.Metadata.SetExtraInfo(path);
+                if (saveRaw.Generation <= 3)
+                    SaveLanguage.TryRevise(saveRaw);
+            }
 
             SaveWrapper save = new(saveRaw);
             ArgumentException.ThrowIfNullOrWhiteSpace(save.Metadata.FilePath);
